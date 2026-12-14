@@ -163,9 +163,22 @@ function bindControls() {
   window.addEventListener('offline', render);
 }
 
+// Carbon fixes the date input at 288px inside its shadow root, which page CSS
+// cannot reach; let it follow its column like the other filters.
+async function fitDateInput() {
+  await customElements.whenDefined('cds-date-picker-input');
+  const host = $('dateInput');
+  await host.updateComplete;
+  const style = document.createElement('style');
+  style.textContent = '.cds--date-picker__input { inline-size: 100% !important; min-inline-size: 0 !important; }'
+    + ' .cds--date-picker-input__wrapper, .cds--date-picker-input__wrapper > span { inline-size: 100%; }';
+  host.shadowRoot?.appendChild(style);
+}
+
 function start() {
   $('year').textContent = new Date().getFullYear();
   bindControls();
+  fitDateInput();
   render();
   load();
 

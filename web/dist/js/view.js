@@ -30,7 +30,7 @@ export function renderSortIcons(sort) {
   });
 }
 
-const CELL = 'font-body text-body-sm';
+const CELL = 'font-body text-[16px] leading-6';
 
 // "15 Sept 2026" and "13:36" stay whole, but may wrap onto two lines.
 function dateCell(iso) {
@@ -50,12 +50,12 @@ function row(item, no) {
   return `<cds-table-row size="sm">
     <cds-table-cell class="${CELL} text-light-on-surface-secondary tabular-nums">${no}</cds-table-cell>
     <cds-table-cell class="${CELL} text-light-on-surface tabular-nums">${dateCell(item.date)}</cds-table-cell>
-    <cds-table-cell class="font-mono text-mono-sm font-medium text-light-on-surface tabular-nums whitespace-nowrap">${esc(item.itemCode) || '—'}</cds-table-cell>
-    <cds-table-cell class="font-mono text-mono-sm text-light-on-surface-secondary tabular-nums max-w-[140px] break-all" title="${esc(item.rfid)}">${esc(tag)}</cds-table-cell>
+    <cds-table-cell class="font-mono text-[14px] leading-5 font-bold tracking-[-0.35px] text-light-on-surface tabular-nums whitespace-nowrap">${esc(item.itemCode) || '—'}</cds-table-cell>
+    <cds-table-cell class="font-mono text-[12px] leading-4 font-semibold text-light-on-surface-secondary tabular-nums max-w-[140px] break-all xl:max-w-none xl:whitespace-nowrap" title="${esc(item.rfid)}">${esc(tag)}</cds-table-cell>
     <cds-table-cell>${cover}</cds-table-cell>
-    <cds-table-cell class="${CELL} text-light-on-surface min-w-[120px]">${esc(item.title) || '—'}</cds-table-cell>
+    <cds-table-cell class="${CELL} font-bold text-light-on-surface min-w-[120px]">${esc(item.title) || '—'}</cds-table-cell>
     <cds-table-cell>${item.status === 'Permitted' ? PERMITTED : NOT_PERMITTED}</cds-table-cell>
-    <cds-table-cell class="${CELL} font-medium text-light-on-surface tabular-nums">${item.times}</cds-table-cell>
+    <cds-table-cell class="${CELL} font-bold text-light-on-surface tabular-nums">${item.times}</cds-table-cell>
   </cds-table-row>`;
 }
 

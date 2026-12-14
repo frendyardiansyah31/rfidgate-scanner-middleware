@@ -313,6 +313,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       min-inline-size: 0;
     }
 
+    /* Header height and table text sizes of the previous design. */
+    cds-table-header-cell {
+      height: 48px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    cds-table-header-cell::part(sort-button) {
+      min-block-size: 48px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      line-height: 14px;
+      padding-block: 0;
+    }
+
+
+    cds-table-cell cds-tag {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 20px;
+    }
+
     /* "No" only needs to fit its number. */
     cds-table-header-cell:first-child,
     cds-table-cell:first-child {
@@ -325,6 +350,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         white-space: normal;
       }
     }
+
+    /* Half of a 1920px screen at 125% scaling: tighter gaps so nothing scrolls. */
+    @media (max-width: 899.98px) {
+      cds-table-cell,
+      cds-table-header-cell::part(sort-button) {
+        padding-inline: 4px;
+      }
+    }
   
   </style>
 </head>
@@ -335,8 +368,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <cds-header-menu-button button-label-active="Close menu" button-label-inactive="Open menu" collapse-mode="rail"></cds-header-menu-button>
     
 
-    <div class="hidden sm:flex items-center pl-4 ml-1 border-l border-light-border h-5">
-      <span data-design-text-token="title-sm" class="font-title text-title-sm font-semibold text-light-on-surface tracking-tight">
+    <div class="flex items-center gap-3 pl-2 min-w-0">
+      <img src="/assets/logo-uiii-only.svg" alt="UIII" class="w-8 h-8 shrink-0 object-contain">
+      <span class="hidden sm:block font-bold text-[18px] leading-tight text-light-on-surface whitespace-nowrap">
         RFID Gate Dashboard
       </span>
     </div>
@@ -396,9 +430,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Filter Controls Bar (Carbon Layer-01 Surface, 1px border, 0px radius) -->
       <section aria-label="Gate log filters" class="bg-light-surface border border-light-border p-gutter-md">
-        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_288px_auto] xl:grid-cols-[minmax(0,1fr)_210px_288px_auto] gap-gutter-md items-end">
+        <div class="grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_auto] gap-gutter-md items-end">
           <!-- Search Item or Tag -->
-          <div class="min-w-0 flex flex-col md:col-span-3 xl:col-span-1">
+          <div class="min-w-0 flex flex-col">
             <label for="searchInput" data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-light-on-surface mb-2 leading-4">
               Search Item or Tag
             </label>
