@@ -2,7 +2,6 @@
 // only when a cover exists (opac-image.pl answers a 1x1 gif otherwise).
 const THUMB_PATH = '/cgi-bin/koha/opac-image.pl?thumbnail=1&biblionumber=';
 const LARGE_PATH = '/cgi-bin/koha/opac-image.pl?biblionumber=';
-export const PLACEHOLDER = '/assets/placeholder.svg';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -32,14 +31,6 @@ export function dayKey(iso) {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-export function relativeTime(date) {
-  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
-}
-
 // OPAC root from config.yaml (koha_api.opac_url), served by /rfid/config.
 let opacURL = '';
 export const setOpacURL = (url) => { opacURL = url; };
@@ -47,5 +38,5 @@ export const setOpacURL = (url) => { opacURL = url; };
 // Only a biblionumber can be looked up; older log rows hold cover file names.
 export const hasCover = (name) => Boolean(opacURL) && /^\d+$/.test(name ?? '');
 
-export const thumbSrc = (name) => (hasCover(name) ? `${opacURL}${THUMB_PATH}${name}` : PLACEHOLDER);
+export const thumbSrc = (name) => `${opacURL}${THUMB_PATH}${name}`;
 export const largeSrc = (name) => `${opacURL}${LARGE_PATH}${name}`;

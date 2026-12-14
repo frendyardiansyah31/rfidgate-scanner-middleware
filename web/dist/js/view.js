@@ -1,130 +1,73 @@
-// DOM rendering. Receives plain data, returns nothing; all strings are escaped.
-import { icon } from './icons.js';
+// DOM rendering into the Carbon markup of index.html; all strings are escaped.
 import { esc, formatDate, hasCover, thumbSrc, largeSrc } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 
-const COLUMNS = [
-  { label: 'No' },
-  { label: 'Date / Time', sort: 'date' },
-  { label: 'Item Code', sort: 'itemCode' },
-  { label: 'RFID Tag EPC', sort: 'rfid' },
-  { label: 'Cover' },
-  { label: 'Title', sort: 'title' },
-  { label: 'Status' },
-  { label: 'Times', sort: 'times' },
-];
-const SKELETON_WIDTHS = [30, 90, 80, 70, 44, 160, 90, 40];
+const BOOK_ICON = `<span class="inline-flex items-center justify-center w-7 h-8 bg-light-surface-secondary border border-light-border text-light-on-surface-secondary" aria-label="Book cover placeholder">
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zm0 11H4V3h1v10h1V3h7v10z"></path></svg></span>`;
 
-// ─── Status (offline banner + refresh button) ──────────────────────────────
+const PERMITTED = `<cds-tag type="green" size="sm" class="whitespace-nowrap">
+  <svg slot="icon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 7 7 7 7 0 0 0-7-7zm-1.1 9.6L4.3 8l1-1 1.6 1.6 3.8-3.8 1 1z"></path></svg>
+  Permitted</cds-tag>`;
 
-export function renderStatus(s) {
-  const middleware = s.restOk || s.streamLive;
-  $('offline-banner').hidden = s.browserOnline && middleware;
+const NOT_PERMITTED = `<cds-tag type="red" size="sm" class="whitespace-nowrap">
+  <svg slot="icon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 7 7 7 7 0 0 0-7-7zm2.7 10.4L8 8.7l-2.7 2.7-.7-.7L7.3 8 4.6 5.3l.7-.7L8 7.3l2.7-2.7.7.7L8.7 8l2.7 2.7z"></path></svg>
+  Not Permitted</cds-tag>`;
 
-  const btn = $('refresh-btn');
-  btn.disabled = s.loading;
-  $('refresh-icon').firstElementChild?.classList.toggle('animate-spin', s.loading);
+const SORT_ICONS = {
+  asc: '<path d="M8 14V3.7L4.4 7.3l-.7-.7L8 2.3l4.3 4.3-.7.7L8 3.7V14z"></path>',
+  desc: '<path d="M8 2v10.3l3.6-3.6.7.7L8 13.7 3.7 9.4l.7-.7L8 12.3V2z"></path>',
+  none: '<path d="M5 3v8.3L3.1 9.4l-.7.7L5.5 13.2l3.1-3.1-.7-.7L6 11.3V3H5zm6 10V4.7l1.9 1.9.7-.7L10.5 2.8 7.4 5.9l.7.7L10 4.7V13h1z"></path>',
+};
+
+export function renderSortIcons(sort) {
+  document.querySelectorAll('cds-table-header-cell[data-sort-col]').forEach((cell) => {
+    const svg = cell.querySelector('svg.sort-icon');
+    if (!svg) return;
+    const active = cell.dataset.sortCol === sort.key;
+    svg.classList.toggle('opacity-80', !active);
+    svg.innerHTML = SORT_ICONS[active ? sort.dir : 'none'];
+  });
 }
 
-// ─── Table ───────────────────────────────────────────────────────────────────
+const CELL = 'font-body text-body-sm';
 
-export function renderHead(sort) {
-  $('table-head').innerHTML = COLUMNS.map((c) => {
-    let inner = esc(c.label);
-    if (c.sort) {
-      const active = sort.key === c.sort;
-      const ic = active ? (sort.dir === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down';
-      inner = `<button type="button" data-sort="${c.sort}" class="inline-flex items-center gap-1 uppercase tracking-wider text-xs font-bold text-white hover:text-slate-200 focus:outline-none">
-        ${esc(c.label)}${icon(ic, `w-4 h-4 ${active ? 'text-white' : 'text-white/50'}`)}</button>`;
-    }
-    return `<th class="py-4 px-4 uppercase tracking-wider text-xs font-bold text-white whitespace-nowrap">${inner}</th>`;
-  }).join('');
+// "15 Sept 2026" and "13:36" stay whole, but may wrap onto two lines.
+function dateCell(iso) {
+  const text = formatDate(iso);
+  const at = text.lastIndexOf(' ');
+  return [text.slice(0, at), text.slice(at + 1)]
+    .map((part) => `<span class="whitespace-nowrap">${esc(part)}</span>`)
+    .join(' ');
 }
 
-function statusBadge(status) {
-  const ok = status === 'Permitted';
-  const tone = ok ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-400';
-  return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border shadow-xs ${tone}">
-    ${ok ? icon('check-circle', 'w-4 h-4 text-emerald-700') : icon('alert-triangle', 'w-4 h-4 text-rose-700')}${esc(status)}</span>`;
+function row(item, no) {
+  const cover = hasCover(item.imageName)
+    ? `<img src="${esc(thumbSrc(item.imageName))}" data-large="${esc(largeSrc(item.imageName))}" alt="" loading="lazy"
+        class="w-7 h-8 object-cover border border-light-border cursor-zoom-in">`
+    : BOOK_ICON;
+  const tag = item.rfid.length > 24 ? `${item.rfid.slice(0, 24)}...` : item.rfid;
+  return `<cds-table-row size="sm">
+    <cds-table-cell class="${CELL} text-light-on-surface-secondary tabular-nums">${no}</cds-table-cell>
+    <cds-table-cell class="${CELL} text-light-on-surface tabular-nums">${dateCell(item.date)}</cds-table-cell>
+    <cds-table-cell class="font-mono text-mono-sm font-medium text-light-on-surface tabular-nums whitespace-nowrap">${esc(item.itemCode) || '—'}</cds-table-cell>
+    <cds-table-cell class="font-mono text-mono-sm text-light-on-surface-secondary tabular-nums max-w-[140px] break-all" title="${esc(item.rfid)}">${esc(tag)}</cds-table-cell>
+    <cds-table-cell>${cover}</cds-table-cell>
+    <cds-table-cell class="${CELL} text-light-on-surface min-w-[120px]">${esc(item.title) || '—'}</cds-table-cell>
+    <cds-table-cell>${item.status === 'Permitted' ? PERMITTED : NOT_PERMITTED}</cds-table-cell>
+    <cds-table-cell class="${CELL} font-medium text-light-on-surface tabular-nums">${item.times}</cds-table-cell>
+  </cds-table-row>`;
 }
 
-function row(item, no, fresh) {
-  const alarm = item.status === 'Not Permitted';
-  const cls = [
-    alarm ? 'bg-rose-50/30 hover:bg-rose-50/60' : 'hover:bg-slate-50/80',
-    'transition-colors',
-    fresh ? 'row-new' : '',
-  ].join(' ');
-  const found = hasCover(item.imageName);
-  const cover = `<img src="${esc(thumbSrc(item.imageName))}" alt="" loading="lazy"
-      ${found ? `data-large="${esc(largeSrc(item.imageName))}"` : ''}
-      class="w-10 h-14 object-cover rounded-md border border-gray-100 ${found ? 'cursor-zoom-in' : ''}" />`;
-  return `<tr class="${cls}">
-    <td class="py-3 px-4 text-slate-800 tabular-nums">${no}</td>
-    <td class="py-3 px-4 text-slate-800 whitespace-nowrap">${esc(formatDate(item.date))}</td>
-    <td class="py-3 px-4"><span class="font-mono font-bold text-slate-900 text-sm tracking-tight">${esc(item.itemCode) || '—'}</span></td>
-    <td class="py-3 px-4"><span class="font-mono text-xs text-slate-700 font-semibold max-w-[170px] truncate block" title="${esc(item.rfid)}">${esc(item.rfid)}</span></td>
-    <td class="py-3 px-4">${cover}</td>
-    <td class="py-3 px-4"><span class="font-bold text-slate-900 line-clamp-2 max-w-sm block" title="${esc(item.title)}">${esc(item.title) || '—'}</span></td>
-    <td class="py-3 px-4">${statusBadge(item.status)}</td>
-    <td class="py-3 px-4 text-slate-900 font-bold tabular-nums">${item.times ?? 1}</td>
-  </tr>`;
+export function renderTable(rows, total, loading) {
+  $('gateTableBody').innerHTML = rows.map((item, i) => row(item, i + 1)).join('');
+  $('emptyState').hidden = loading || rows.length > 0;
+  $('summaryText').innerHTML = `Showing <strong class="font-semibold text-light-on-surface">${rows.length}</strong> of <strong class="font-semibold text-light-on-surface">${total}</strong> passes`;
 }
 
-function skeletonRows() {
-  const cells = SKELETON_WIDTHS.map((w) => `<td class="px-4 py-3"><div class="h-3 bg-slate-100 rounded animate-pulse" style="width:${w}px"></div></td>`).join('');
-  return Array.from({ length: 7 }, () => `<tr>${cells}</tr>`).join('');
-}
-
-export function renderTable(s, pageInfo) {
-  const empty = s.loading && s.itemCount === 0;
-  $('table-body').innerHTML = empty
-    ? skeletonRows()
-    : pageInfo.rows.length === 0
-      ? `<tr><td colspan="${COLUMNS.length}" class="py-12 px-4 text-center text-slate-500">No records match the current filters.</td></tr>`
-      : pageInfo.rows.map((it, i) => row(it, pageInfo.start + i + 1, s.fresh.has(it.key))).join('');
-
-  $('range-label').innerHTML = pageInfo.total === 0
-    ? 'No events'
-    : `Showing <span class="font-bold text-slate-900 tabular-nums">${pageInfo.rows.length}</span>
-       of <span class="font-bold text-slate-900 tabular-nums">${pageInfo.total}</span> passes`;
-}
-
-// Pagination disabled (kept for reference):
-/*
-export function renderPager(pageInfo, buttons) {
-  const nav = 'relative inline-flex items-center px-3 py-2 border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed focus:z-20 focus:outline-none focus:ring-2 focus:ring-blue-600';
-  const prevOff = pageInfo.page <= 0;
-  const nextOff = pageInfo.page >= pageInfo.totalPages - 1;
-  $('pager').innerHTML =
-    `<button type="button" data-page="${pageInfo.page - 1}" ${prevOff ? 'disabled' : ''} class="${nav} rounded-l-md"><span class="sr-only">Previous Page</span>${icon('chevron-left', 'h-4 w-4')}</button>`
-    + buttons.map((p) => (p === pageInfo.page
-      ? `<button type="button" aria-current="page" data-page="${p}" class="relative z-10 inline-flex items-center px-4 py-2 border border-blue-600 bg-blue-700 text-sm font-bold text-white focus:z-20">${p + 1}</button>`
-      : `<button type="button" data-page="${p}" class="relative inline-flex items-center px-4 py-2 border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:z-20 focus:outline-none focus:ring-2 focus:ring-blue-600">${p + 1}</button>`)).join('')
-    + `<button type="button" data-page="${pageInfo.page + 1}" ${nextOff ? 'disabled' : ''} class="${nav} rounded-r-md"><span class="sr-only">Next Page</span>${icon('chevron-right', 'h-4 w-4')}</button>`;
-}
-*/
-
-// ─── Error state ─────────────────────────────────────────────────────────────
-
-export function renderError(message) {
-  const box = $('error-state');
-  const show = Boolean(message);
-  box.hidden = !show;
-  $('filters').hidden = show;
-  $('table-section').hidden = show;
-  if (!show) return;
-  box.innerHTML = `<section class="bg-white border border-slate-200 shadow-sm">
-    <div class="flex flex-col items-center justify-center py-16 gap-4 text-center">
-      <div class="p-4 bg-rose-50 rounded-full text-rose-500">${icon('alert-triangle', 'w-8 h-8')}</div>
-      <div>
-        <p class="text-slate-900 font-bold text-lg">Failed to load data</p>
-        <p class="text-sm text-slate-600 mt-1 max-w-sm">${esc(message)}</p>
-      </div>
-      <button type="button" id="retry-btn" class="flex items-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
-        ${icon('refresh', 'w-4 h-4')}Try Again</button>
-    </div></section>`;
+export function renderBanner(message) {
+  $('offlineBanner').textContent = message;
+  $('offlineBanner').hidden = !message;
 }
 
 // ─── Cover hover preview (single fixed element, so the table can't clip it) ──
@@ -138,9 +81,9 @@ export function showCoverPreview(img) {
   if (!preview) {
     preview = document.createElement('img');
     preview.alt = '';
-    preview.className = 'fixed z-50 aspect-[3/4] object-cover rounded-lg shadow-2xl border border-gray-200 pointer-events-none bg-white';
+    preview.className = 'fixed z-50 aspect-[3/4] object-cover shadow-2xl border border-light-border pointer-events-none bg-light-surface';
     preview.style.width = `${PREVIEW_WIDTH}px`;
-    preview.onerror = () => { preview.onerror = null; preview.src = '/assets/placeholder.svg'; };
+    preview.onerror = () => { preview.hidden = true; };
     document.body.appendChild(preview);
   }
   const rect = img.getBoundingClientRect();
@@ -148,7 +91,6 @@ export function showCoverPreview(img) {
     ? rect.right + PREVIEW_GAP
     : Math.max(rect.left - PREVIEW_WIDTH - PREVIEW_GAP, PREVIEW_GAP);
   const top = Math.min(Math.max(rect.top, PREVIEW_GAP), window.innerHeight - PREVIEW_HEIGHT - PREVIEW_GAP);
-  preview.onerror = () => { preview.onerror = null; preview.src = '/assets/placeholder.svg'; };
   preview.src = img.dataset.large;
   preview.style.top = `${top}px`;
   preview.style.left = `${left}px`;
@@ -158,3 +100,5 @@ export function showCoverPreview(img) {
 export function hideCoverPreview() {
   if (preview) preview.hidden = true;
 }
+
+export { BOOK_ICON };

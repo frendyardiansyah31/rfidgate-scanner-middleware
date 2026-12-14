@@ -68,7 +68,7 @@ C:\rfid-middleware\
 └── web\
     └── dist\
         ├── index.html
-        ├── app.css
+        ├── vendor\
         ├── js\
         └── assets\
 ```
