@@ -16,7 +16,9 @@ type SQLiteCache struct {
 }
 
 func NewSQLiteCache(dbPath string) (*SQLiteCache, error) {
-	db, err := sql.Open("sqlite", dbPath)
+	// In the DSN, not a one-off Exec: busy_timeout is per connection and every
+	// pooled connection needs it to wait for a running sync instead of failing.
+	db, err := sql.Open("sqlite", dbPath+"?_pragma=busy_timeout(3000)")
 	if err != nil {
 		return nil, err
 	}

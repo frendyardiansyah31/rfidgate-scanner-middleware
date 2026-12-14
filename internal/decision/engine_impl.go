@@ -6,7 +6,9 @@ import (
 
 	"github.com/frendyardiansyah31/rfid-middleware/internal/cache"
 	"github.com/frendyardiansyah31/rfid-middleware/internal/history"
+	"github.com/frendyardiansyah31/rfid-middleware/internal/logger"
 	"github.com/frendyardiansyah31/rfid-middleware/internal/rfidtag"
+	"github.com/frendyardiansyah31/rfid-middleware/internal/safego"
 )
 
 // defaultRemoteTimeout caps the request-time Koha lookup. The gate is
@@ -19,6 +21,7 @@ type EngineImpl struct {
 	remoteTimeout time.Duration
 	cache         cache.Cache
 	history       history.Repository
+	log           logger.Logger
 	timeout       time.Duration
 }
 
@@ -44,6 +47,12 @@ func NewEngineWithRemote(
 		history:       history,
 		timeout:       timeout,
 	}
+}
+
+// WithLogger reports failures of the background history write.
+func (e *EngineImpl) WithLogger(log logger.Logger) *EngineImpl {
+	e.log = log
+	return e
 }
 
 // CheckRFID resolves a tag in strict order: remote (Koha, authoritative while
@@ -149,13 +158,18 @@ func (e *EngineImpl) applyDecision(rfid string, decision int) {
 	if e.history != nil {
 		go func() {
 			// A panic in a goroutine is not caught by net/http's per-request
-			// recover and would take the whole service down. Logging is
-			// best-effort, so swallow it.
-			defer func() { _ = recover() }()
-			_ = e.history.Insert(&history.HistoryLog{
+			// recover and would take the whole service down.
+			defer safego.Recover(e.log, "decision.history", nil)
+			err := e.history.Insert(&history.HistoryLog{
 				RFID:   rfid,
 				Status: decision,
 			})
+			if err != nil && e.log != nil {
+				e.log.Error("gate log not saved",
+					logger.F("rfid", rfid),
+					logger.F("decision", decision),
+					logger.F("error", err))
+			}
 		}()
 	}
 }

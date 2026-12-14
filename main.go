@@ -124,7 +124,7 @@ func run(ctx context.Context, exeDir string) {
 		cacheRepo,
 		enrichingRepo,
 		1*time.Second,
-	)
+	).WithLogger(log)
 
 	// Title and cover metadata from the Koha plugin (GET /rfid/biblio): delta
 	// syncs plus a periodic full sync that prunes deleted items.
