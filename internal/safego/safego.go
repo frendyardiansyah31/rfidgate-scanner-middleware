@@ -1,6 +1,6 @@
 // Package safego keeps a panic in a background goroutine from taking the whole
 // service down. net/http recovers panics per request, but a panic in any other
-// goroutine (a sync loop, the queue worker) terminates the process, and with it
+// goroutine (such as a sync loop) terminates the process, and with it
 // the gate's decisions.
 package safego
 

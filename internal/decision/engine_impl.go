@@ -22,17 +22,6 @@ type EngineImpl struct {
 	timeout       time.Duration
 }
 
-// NewEngine keeps the original 4-arg constructor. With no remote wired the
-// engine goes straight to the local mirror (memory → SQLite), i.e. the
-// behaviour before remote-first lookup existed.
-func NewEngine(
-	cache cache.Cache,
-	history history.Repository,
-	timeout time.Duration,
-) *EngineImpl {
-	return NewEngineWithRemote(nil, cache, history, timeout)
-}
-
 // NewEngineWithRemote wires a request-time authoritative lookup (Koha). A nil
 // remote falls back to unreachableRemote, so the local mirror is used.
 func NewEngineWithRemote(

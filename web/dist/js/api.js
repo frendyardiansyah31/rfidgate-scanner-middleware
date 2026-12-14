@@ -22,6 +22,20 @@ async function getJSON(url) {
   return res.json();
 }
 
+let opacURL = null;
+
+// Fetched once; a failure only hides covers and is retried on the next load.
+export async function fetchOpacURL() {
+  if (opacURL === null) {
+    try {
+      opacURL = (await getJSON('/rfid/config')).opac_url ?? '';
+    } catch (err) {
+      console.warn('[dashboard] config load failed', err);
+    }
+  }
+  return opacURL ?? '';
+}
+
 export async function fetchLogs() {
   const json = await getJSON('/rfid/logs');
   if (!json.success) throw new Error(json.message || 'request failed');

@@ -29,7 +29,6 @@ type ServerConfig struct {
 
 type CacheConfig struct {
 	MemoryMaxItems int64 `mapstructure:"memory_max_items"`
-	MemoryTTLHours int   `mapstructure:"memory_ttl_hours"`
 }
 
 type SQLiteConfig struct {
@@ -41,6 +40,9 @@ type SQLiteConfig struct {
 type KohaAPIConfig struct {
 	BaseURL string `mapstructure:"base_url"`
 	APIKey  string `mapstructure:"api_key"`
+	// OPACURL is the public Koha OPAC root the dashboards load covers from.
+	// Empty shows the placeholder instead.
+	OPACURL string `mapstructure:"opac_url"`
 
 	// Offline mirror sync (GET /rfid/status). All optional; see mirror.Config.
 	SyncIntervalSeconds int `mapstructure:"sync_interval_seconds"` // delta sync period, default 60
@@ -102,8 +104,6 @@ func setDefaults() {
 	viper.SetDefault("server.port", 8080)
 
 	viper.SetDefault("cache.memory_max_items", 100000)
-	viper.SetDefault("cache.memory_ttl_hours", 24)
-
 
 	viper.SetDefault("log.level", "info")
 
@@ -111,6 +111,7 @@ func setDefaults() {
 
 	viper.SetDefault("koha_api.base_url", "")
 	viper.SetDefault("koha_api.api_key", "")
+	viper.SetDefault("koha_api.opac_url", "")
 	viper.SetDefault("koha_api.sync_interval_seconds", 60)
 	viper.SetDefault("koha_api.full_sync_hours", 6)
 	viper.SetDefault("koha_api.overlap_minutes", 15)

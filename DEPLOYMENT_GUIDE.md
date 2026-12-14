@@ -92,7 +92,6 @@ server:
 
 cache:
   memory_max_items: 100000
-  memory_ttl_hours: 24
 
 sqlite:
   path: "edge.db"    # relatif terhadap folder config.yaml, otomatis di-resolve absolute
@@ -102,6 +101,7 @@ library:
 
 koha_api:
   base_url: "https://<koha-host>/api/v1/contrib/rfid_gate"   # tanpa slash di akhir
+  opac_url: "https://<opac-host>"   # OPAC publik, untuk cover
   api_key: ""          # X-API-Key middleware (halaman konfigurasi plugin Koha)
 
 log:

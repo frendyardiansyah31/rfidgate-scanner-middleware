@@ -1,82 +1,57 @@
 # RFID Edge Service Middleware
 
 ## Overview
-The **RFID Edge Service Middleware** is a local Go-based API designed to act as an intermediary between RFID Gate Hardware (C#) and a Remote Server (Koha, via the RfidGateApi plugin) as well as Frontend Dashboards (Svelte/Web UI). 
+The **RFID Edge Service Middleware** is a local Go-based API designed to act as an intermediary between RFID Gate Hardware (C#) and a Remote Server (Koha, via the RfidGateApi plugin) as well as the dashboards (built-in web UI and an Electron app). 
 
 This middleware ensures that the RFID scanning process remains fast, reliable, and capable of functioning even when the connection to Koha is lost (Offline Mode). It handles RFID validation, logging, and an offline mirror of loan status that is kept in step with Koha in the background.
 
 ## Key Features
-- **Offline Support:** Uses a local SQLite database to cache valid RFID tags and store scan events when offline.
-- **Fast Validation:** Validates RFID scans in milliseconds using an in-memory and SQLite caching layer.
+- **Offline Support:** A local SQLite copy of loan status keeps the gate answering when Koha is down.
+- **Fast Validation:** Koha is asked first with a 400 ms limit; the local copy (memory, then SQLite) answers if it fails.
 - **Koha Mirror:** Every scan is looked up in Koha first; a local mirror of loan status (delta sync every minute, full sync every few hours) answers when Koha is unreachable. Titles and covers are mirrored the same way.
 - **Decision Engine:** Determines whether an RFID tag should trigger an alarm based on validation rules.
-- **OpenAPI Compliant:** Exposes a documented REST API for hardware integration and dashboard monitoring.
+- **REST API + Dashboard:** JSON endpoints and a live (SSE) dashboard served by the middleware itself.
 
-## Project Structure & File Purposes
-
-Below is the complete structure of the project and the purpose of each directory/file:
+## Project Structure
 
 ```text
-c:\frendy-project\golang-rfid-middleware
-│
-├── cmd/
-│   └── edge-service/         # Holds executable building scripts/configs if any.
-│
-├── internal/                 # Core application logic (not exposed as a library)
-│   ├── api/                  # HTTP Delivery Layer
-│   │   ├── dto.go                 # Data Transfer Objects for request/response bodies.
-│   │   ├── handler_dashboard.go   # API endpoints for frontend dashboard (logs, status).
-│   │   ├── handler_rfid.go        # Core API endpoint for RFID hardware validation.
-│   │   └── http.go                # HTTP server setup and routing.
-│   │
-│   ├── cache/                # Caching Layer (Memory + SQLite)
-│   │   ├── composite.go           # Combines multiple cache layers (Memory -> SQLite).
-│   │   ├── interface.go           # Cache interface definitions.
-│   │   ├── memory.go              # Fast in-memory cache implementation.
-│   │   ├── sqlite.go              # Persistent local cache using SQLite.
-│   │   ├── sqlite_config.go       # Configurations for SQLite connection.
-│   │   └── sqlite_schema.sql      # Schema initialization for the local SQLite cache.
-│   │
-│   ├── config/               # Application Configuration
-│   │   ├── config.go              # Go struct definitions and config loader logic.
-│   │   └── config.yaml            # Main application configuration file (DB, ports, etc).
-│   │
-│   ├── decision/             # Business Logic / Rules Engine
-│   │   ├── engine.go              # Interface for the decision engine.
-│   │   ├── engine_impl.go         # Implementation: evaluates if RFID scan triggers alarm.
-│   │   ├── reason.go              # Constants for decision reasons (e.g., LOAN_VALID, UNKNOWN).
-│   │   ├── result.go              # Output structure of a decision.
-│   │   ├── rule.go                # Interface/structs for individual validation rules.
-│   │   └── *_test.go              # Unit tests for decision logic (including race conditions).
-│   │
-│   ├── domain/               # Domain Models
-│   │   └── rfid.go                # Core entity definition for an RFID tag.
-│   │
-│   ├── helper/               # Utility functions
-│   │   └── configure_sqlite.go    # Helper for generic SQLite configurations (PRAGMA).
-│   │
-│   ├── history/              # Local Scan History Logging
-│   │   ├── model_history.go       # Data model for a historical scan log.
-│   │   ├── repository.go          # Interface for history storage.
-│   │   ├── repository_impl.go     # Base repository logic.
-│   │   └── sqlite.go              # SQLite implementation of scan history storage.
-│   │
-│   ├── http/                 # HTTP Utilities
-│   │   └── response/              
-│   │       ├── response.go        # Standard API envelope response structures.
-│   │       └── writer.go          # JSON response writer helpers.
-│   │
-│   ├── logger/               # Logging System
-│   │   ├── logger.go              # Logging interface definitions.
-│   │   └── zap_logger.go          # Implementation using Uber's Zap logger.
-│   │
-│
-├── .gitignore                # Git ignore rules.
-├── apispec.yaml              # OpenAPI 3.0.3 specification for the REST API endpoints.
-├── config.koha.example.yaml  # Config template (no secrets). Copy to config.yaml and fill in koha_api.*.
-├── go.mod / go.sum           # Go module dependency tracking files.
-└── main.go                   # Main entry point. Wires up dependencies and starts the HTTP server.
+├── main.go                   # Entry point: wires dependencies, HTTP server, service control
+├── internal/
+│   ├── api/                  # HTTP handlers, routing, SSE broker, dashboard file serving
+│   ├── biblio/               # Title/cover sync from Koha and log enrichment
+│   ├── cache/                # In-memory (ristretto) and SQLite loan status
+│   ├── config/               # config.yaml loader
+│   ├── decision/             # Gate decision engine
+│   ├── history/              # gate_logs storage and live notification
+│   ├── http/response/        # JSON response envelope
+│   ├── koha/                 # Client for the Koha RfidGateApi plugin
+│   ├── logger/               # Zap logger with file rotation
+│   ├── mirror/               # Loan status sync from Koha
+│   ├── rfidtag/              # Tag normalisation
+│   ├── safego/               # Panic recovery for background goroutines
+│   └── serverinfo/           # Startup banner and server-info.txt
+├── web/                      # Dashboard (web/dist is embedded in the exe)
+├── koha-plugin/              # Koha RfidGateApi plugin
+├── gate-csharp/              # Changes to the C# gate application
+├── watchdog/                 # PowerShell health checks and self-healing
+├── apispec.yaml              # OpenAPI 3.0.3 specification
+└── config.koha.example.yaml  # Config template (no secrets). Copy to config.yaml and fill in koha_api.*
 ```
+
+## API
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/rfid/check` | POST | Gate decision for one tag: `{"rfid": "..."}` |
+| `/rfid/logs` | GET | Last 50 scans |
+| `/rfid/logs/stream` | GET (SSE) | One event per scan |
+| `/rfid/config` | GET | Non-secret dashboard settings (`opac_url`) |
+| `/health` | GET | SQLite, Koha and biblio sync state (Koha is reported under the key `slims_api`) |
+| `/admin/sync` | POST | Start a full title/cover sync |
+| `/admin/sync/status` | GET | Title/cover sync state |
+| `/` | GET | Web dashboard |
+
+`decision` is `0` (allow) or `1` (alarm). A loaned item and an unknown tag are allowed; a not-loaned item raises the alarm.
 
 ## How It Works
 1. **Startup**: The application loads the configuration, initializes the `zap` logger and the local SQLite database, and starts the Koha clients.
@@ -89,7 +64,7 @@ c:\frendy-project\golang-rfid-middleware
 ## Installation & Running (Windows 11)
 
 ### Prerequisites
-- Go 1.21+ (for building from source)
+- Go 1.25+ (for building from source)
 - **PowerShell or Command Prompt run as Administrator** (required for service install/uninstall)
 
 ### 1. Build
@@ -113,11 +88,13 @@ C:\rfid-middleware\
 
 `build-deploy.ps1` builds the binary and assembles everything needed for deployment into `.\deploy`:
 
+> **Warning:** do not run `build-deploy.ps1` without `-ConfigFile config.yaml`. The default is the template `config.koha.example.yaml`, and since `deploy\` is deleted and recreated on every run, a filled-in `deploy\config.yaml` is replaced by one with an empty Koha API key.
+
 ```powershell
-.\build-deploy.ps1                    # go build, then assemble deploy\
-.\build-deploy.ps1 -IncludeWatchdog   # also include the watchdog scripts
-.\build-deploy.ps1 -IncludeDb         # also ship the current edge.db
-.\build-deploy.ps1 -SkipBuild         # reuse the existing rfid-middleware.exe
+.\build-deploy.ps1 -ConfigFile config.yaml                    # go build, then assemble deploy\
+.\build-deploy.ps1 -ConfigFile config.yaml -IncludeWatchdog   # also include the watchdog scripts
+.\build-deploy.ps1 -ConfigFile config.yaml -IncludeDb         # also ship the current edge.db
+.\build-deploy.ps1 -ConfigFile config.yaml -SkipBuild         # reuse the existing rfid-middleware.exe
 ```
 
 ```
@@ -147,11 +124,14 @@ sqlite:
 
 koha_api:
   base_url: "https://<koha-host>/api/v1/contrib/rfid_gate"
+  opac_url: "https://<opac-host>"   # OPAC publik, untuk cover
   api_key: "<middleware API key>"
 
 log:
   level: "info"
 ```
+
+Optional keys (sync intervals, cache size, `web.dir`) are listed with their defaults in `config.koha.example.yaml` and `CLAUDE.md`.
 
 ### 3. Install as a Windows Service
 

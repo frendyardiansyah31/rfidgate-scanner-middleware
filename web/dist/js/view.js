@@ -1,6 +1,6 @@
 // DOM rendering. Receives plain data, returns nothing; all strings are escaped.
 import { icon } from './icons.js';
-import { esc, formatDate, thumbSrc, largeSrc } from './format.js';
+import { esc, formatDate, hasCover, thumbSrc, largeSrc } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -56,9 +56,10 @@ function row(item, no, fresh) {
     'transition-colors',
     fresh ? 'row-new' : '',
   ].join(' ');
+  const found = hasCover(item.imageName);
   const cover = `<img src="${esc(thumbSrc(item.imageName))}" alt="" loading="lazy"
-      ${item.imageName ? `data-large="${esc(largeSrc(item.imageName))}"` : ''}
-      class="w-10 h-14 object-cover rounded-md border border-gray-100 ${item.imageName ? 'cursor-zoom-in' : ''}" />`;
+      ${found ? `data-large="${esc(largeSrc(item.imageName))}"` : ''}
+      class="w-10 h-14 object-cover rounded-md border border-gray-100 ${found ? 'cursor-zoom-in' : ''}" />`;
   return `<tr class="${cls}">
     <td class="py-3 px-4 text-slate-800 tabular-nums">${no}</td>
     <td class="py-3 px-4 text-slate-800 whitespace-nowrap">${esc(formatDate(item.date))}</td>

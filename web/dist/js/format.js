@@ -1,4 +1,3 @@
-const CATALOGUE_BASE = 'https://catalogue.uiii.ac.id';
 // Koha OPAC local cover, by biblionumber. The middleware sends image_filename = biblionumber
 // only when a cover exists (opac-image.pl answers a 1x1 gif otherwise).
 const THUMB_PATH = '/cgi-bin/koha/opac-image.pl?thumbnail=1&biblionumber=';
@@ -41,5 +40,12 @@ export function relativeTime(date) {
   return `${Math.floor(minutes / 60)}h ago`;
 }
 
-export const thumbSrc = (name) => (name ? `${CATALOGUE_BASE}${THUMB_PATH}${encodeURIComponent(name)}` : PLACEHOLDER);
-export const largeSrc = (name) => `${CATALOGUE_BASE}${LARGE_PATH}${encodeURIComponent(name)}`;
+// OPAC root from config.yaml (koha_api.opac_url), served by /rfid/config.
+let opacURL = '';
+export const setOpacURL = (url) => { opacURL = url; };
+
+// Only a biblionumber can be looked up; older log rows hold cover file names.
+export const hasCover = (name) => Boolean(opacURL) && /^\d+$/.test(name ?? '');
+
+export const thumbSrc = (name) => (hasCover(name) ? `${opacURL}${THUMB_PATH}${name}` : PLACEHOLDER);
+export const largeSrc = (name) => `${opacURL}${LARGE_PATH}${name}`;

@@ -35,6 +35,7 @@ func NewHTTPServer(
 	libraryHealthURL string,
 	webDir string,
 	webFS fs.FS,
+	opacURL string,
 ) *http.Server {
 
 	handler := NewRFIDHandler(engine, logger)
@@ -47,6 +48,7 @@ func NewHTTPServer(
 	mux.HandleFunc("/rfid/check", corsMiddleware(handler.CheckRFID))
 	mux.HandleFunc("/rfid/logs", corsMiddleware(dashboard.GetLogs))
 	mux.HandleFunc("/rfid/logs/stream", corsMiddleware(dashboard.StreamLogs))
+	mux.HandleFunc("/rfid/config", corsMiddleware(configHandler(opacURL)))
 	mux.HandleFunc("/admin/sync", corsMiddleware(admin.TriggerSync))
 	mux.HandleFunc("/admin/sync/status", corsMiddleware(admin.SyncStatus))
 	mux.Handle("/", staticHandler(webDir, webFS))

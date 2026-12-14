@@ -11,7 +11,6 @@ import (
 
 type fakeRepo struct{ entries map[string]Entry }
 
-func (f fakeRepo) Upsert(Entry) error { return nil }
 func (f fakeRepo) Count() (int, error) { return len(f.entries), nil }
 func (f fakeRepo) Lookup(code string) (Entry, bool, error) {
 	e, ok := f.entries[code]
@@ -25,13 +24,12 @@ func TestEnrich(t *testing.T) {
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(`CREATE TABLE rfid_item (rfid TEXT PRIMARY KEY, item_code TEXT NOT NULL, title TEXT)`); err != nil {
+	if _, err := db.Exec(`CREATE TABLE rfid_item (rfid TEXT PRIMARY KEY, item_code TEXT NOT NULL)`); err != nil {
 		t.Fatal(err)
 	}
 	for _, q := range []string{
-		`INSERT INTO rfid_item VALUES ('AAA','C1','Item Title 1')`,
-		`INSERT INTO rfid_item VALUES ('BBB','C2','Orphan Title')`,
-		`INSERT INTO rfid_item VALUES ('CCC','C3','')`,
+		`INSERT INTO rfid_item VALUES ('AAA','C1')`,
+		`INSERT INTO rfid_item VALUES ('BBB','C2')`,
 	} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(err)
@@ -45,14 +43,13 @@ func TestEnrich(t *testing.T) {
 	tests := []struct {
 		name, rfid, wantTitle, wantCode string
 	}{
-		{"map hit wins over rfid_item title", "AAA", "Biblio Title 1", "C1"},
-		{"map miss falls back to rfid_item title", "BBB", "Orphan Title", "C2"},
-		{"map miss and empty rfid_item title", "CCC", "Unknown", "C3"},
+		{"map hit", "AAA", "Biblio Title 1", "C1"},
+		{"map miss", "BBB", "Unknown", "C2"},
 		{"unknown tag", "ZZZ", "Unknown", ""},
 		// rfid_item is keyed by the normalised tag, so the SN-prefixed form of a
 		// scan resolves to the same row as the plain form.
 		{"SN-prefixed scan resolves to normalised row", "SNAAA", "Biblio Title 1", "C1"},
-		{"SN-prefixed scan, map miss", "SNBBB", "Orphan Title", "C2"},
+		{"SN-prefixed scan, map miss", "SNBBB", "Unknown", "C2"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

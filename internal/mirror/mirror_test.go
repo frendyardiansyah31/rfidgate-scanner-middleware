@@ -126,7 +126,7 @@ func TestFullSync_PrunesRowsKohaNoLongerHas_AndLegacyKeys(t *testing.T) {
 	m, c := newMirror(t, src)
 
 	// legacy rows from the old SLiMS sync: raw, SN-prefixed keys
-	if err := c.SetSQLite("SNOLD1", cache.StatusLoaned); err != nil {
+	if err := c.Set("SNOLD1", cache.StatusLoaned); err != nil {
 		t.Fatal(err)
 	}
 	_ = c.SetMemory("SNOLD1", cache.StatusLoaned)
@@ -237,26 +237,6 @@ func TestSyncOnce_BadStoredCursor_FallsBackToFull(t *testing.T) {
 	}
 	if last := src.calls[len(src.calls)-1]; last != "" {
 		t.Fatalf("a corrupt cursor must trigger a full listing, since=%q", last)
-	}
-}
-
-func TestDeltaSync_PreservesTitleOwnedByBiblioSync(t *testing.T) {
-	src := &fakeSource{res: koha.StatusResult{ServerTime: "2026-11-11 22:00:00", TotalRFID: 1,
-		Records: []koha.StatusRecord{rec("AAA", "B1", cache.StatusLoaned)}}}
-	m, _ := newMirror(t, src)
-	_ = m.SyncOnce(context.Background())
-	if _, err := m.db.Exec(`UPDATE rfid_item SET title='A Book' WHERE rfid='AAA'`); err != nil {
-		t.Fatal(err)
-	}
-
-	src.res.Records = []koha.StatusRecord{rec("AAA", "B1", cache.StatusNotLoaned)}
-	if err := m.DeltaSync(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	var title string
-	_ = m.db.QueryRow(`SELECT title FROM rfid_item WHERE rfid='AAA'`).Scan(&title)
-	if title != "A Book" {
-		t.Fatalf("title must survive a status delta, got %q", title)
 	}
 }
 

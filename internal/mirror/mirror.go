@@ -83,7 +83,6 @@ func New(db *sql.DB, c *cache.CompositeCache, src Source, log logger.Logger, cfg
 		CREATE TABLE IF NOT EXISTS rfid_item (
 			rfid TEXT PRIMARY KEY,
 			item_code TEXT NOT NULL,
-			title TEXT,
 			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 		CREATE TABLE IF NOT EXISTS mirror_state (
@@ -237,7 +236,6 @@ func (m *Mirror) upsert(ctx context.Context, recs []koha.StatusRecord, prune boo
 	}
 	defer stStmt.Close()
 
-	// title is owned by the biblio sync, so it is never overwritten here.
 	itStmt, err := tx.PrepareContext(ctx, `
 		INSERT INTO rfid_item (rfid, item_code) VALUES (?, ?)
 		ON CONFLICT(rfid) DO UPDATE SET item_code = excluded.item_code, updated_at = CURRENT_TIMESTAMP`)

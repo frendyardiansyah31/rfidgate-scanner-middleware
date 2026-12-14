@@ -8,13 +8,9 @@ server:
 
 cache:
   memory_max_items: 100000
-  memory_ttl_hours: 24
 
 sqlite:
   path: "edge.db"     # dibuat otomatis di folder exe saat pertama jalan
-
-library:
-  backend: "koha"
 
 koha_api:
   # Akar namespace plugin RFID Gate API di Koha (tanpa slash di akhir), contoh:
@@ -22,6 +18,8 @@ koha_api:
   base_url: ""
   # X-API-Key milik middleware (dibuat di halaman konfigurasi plugin Koha). Gate memakai key SENDIRI di gate.ini.
   api_key: ""
+  # Alamat OPAC publik (tanpa slash di akhir), dipakai dashboard untuk memuat cover.
+  opac_url: "https://catalog-library.uiii.ac.id"
   sync_interval_seconds: 60          # mirror status pinjam (delta)
   full_sync_hours: 6                 # sync penuh yang juga memangkas data yang sudah dihapus di Koha
   overlap_minutes: 15

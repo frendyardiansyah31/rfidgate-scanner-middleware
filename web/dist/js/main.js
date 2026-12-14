@@ -1,9 +1,9 @@
-import { fetchLogs, openStream } from './api.js';
+import { fetchLogs, fetchOpacURL, openStream } from './api.js';
 // Pagination disabled: paginate / pageButtons / renderPager are no longer used.
 import { applyFilters, groupItems, sortItems } from './table.js';
 // import { applyFilters, groupItems, sortItems, paginate, pageButtons } from './table.js';
 import { hydrateIcons } from './icons.js';
-import { PLACEHOLDER } from './format.js';
+import { PLACEHOLDER, setOpacURL } from './format.js';
 import {
   renderStatus, renderHead, renderTable, renderError, // renderPager (pagination disabled)
   showCoverPreview, hideCoverPreview,
@@ -89,7 +89,9 @@ async function load({ quiet = false } = {}) {
     render();
   }
   try {
-    merge(await fetchLogs());
+    const [opacURL, logs] = await Promise.all([fetchOpacURL(), fetchLogs()]);
+    setOpacURL(opacURL);
+    merge(logs);
     state.restOk = true;
     state.error = null;
   } catch (err) {

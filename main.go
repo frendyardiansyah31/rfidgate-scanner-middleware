@@ -153,6 +153,7 @@ func run(ctx context.Context, exeDir string) {
 		libraryHealthURL,
 		cfg.Web.Dir,
 		web.FS(),
+		cfg.KohaAPI.OPACURL,
 	)
 	// Bind before announcing, so the banner/file never advertises a port we failed to get.
 	listener, err := net.Listen("tcp", server.Addr)

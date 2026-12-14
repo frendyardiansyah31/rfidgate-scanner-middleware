@@ -22,7 +22,7 @@ func TestCompositeCache_MemoryMiss_FallsBackToSQLite_AndWarms(t *testing.T) {
 
 	// Only SQLite has the record — as it would be right after a background sync
 	// wrote the mirror but before the entry was ever read.
-	if err := c.SetSQLite("TAGX", StatusNotLoaned); err != nil {
+	if err := sq.Set("TAGX", StatusNotLoaned); err != nil {
 		t.Fatalf("seed sqlite: %v", err)
 	}
 

@@ -32,20 +32,6 @@ func (r *SQLiteRepository) initSchema() error {
 	return err
 }
 
-func (r *SQLiteRepository) Upsert(e Entry) error {
-	_, err := r.db.Exec(`
-		INSERT INTO item_biblio_map (item_code, biblio_id, title, image_filename, last_synced)
-		VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT(item_code) DO UPDATE SET
-			biblio_id      = excluded.biblio_id,
-			title          = excluded.title,
-			image_filename = excluded.image_filename,
-			last_synced    = excluded.last_synced
-	`, e.ItemCode, e.BiblioID, e.Title, e.ImageFilename,
-		e.LastSynced.Format("2006-01-02 15:04:05"))
-	return err
-}
-
 func (r *SQLiteRepository) Lookup(itemCode string) (Entry, bool, error) {
 	var e Entry
 	var ts string
