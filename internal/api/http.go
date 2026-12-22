@@ -2,8 +2,10 @@ package api
 
 import (
 	"database/sql"
+	"fmt"
 	"io/fs"
 	"net/http"
+	"strings"
 
 	"github.com/frendyardiansyah31/rfid-middleware/internal/biblio"
 	"github.com/frendyardiansyah31/rfid-middleware/internal/decision"
@@ -24,37 +26,68 @@ func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func NewHTTPServer(
-	addr string,
-	engine decision.Engine,
-	history history.Repository,
-	logger logger.Logger,
-	broker *SSEBroker,
-	syncer *biblio.Syncer,
-	sqliteDB *sql.DB,
-	libraryHealthURL string,
-	webDir string,
-	webFS fs.FS,
-	opacURL string,
-) *http.Server {
+// Deps is everything the HTTP server needs. Fields marked optional may stay empty.
+type Deps struct {
+	Addr    string
+	Engine  decision.Engine
+	History history.Repository
+	Logger  logger.Logger
+	Broker  *SSEBroker
+	Syncer  *biblio.Syncer
+	DB      *sql.DB
+	WebFS   fs.FS
 
-	handler := NewRFIDHandler(engine, logger)
-	dashboard := NewDashboardHandler(history, broker)
-	admin := NewAdminHandler(syncer)
-	health := NewHealthHandler(sqliteDB, syncer, logger, libraryHealthURL)
+	LibraryHealthURL string // optional: no Koha probe without it
+	WebDir           string // optional: serve the dashboard from disk instead of WebFS
+	OPACURL          string // optional: covers show a placeholder without it
+}
+
+// missing names the required fields that were left empty. The compiler cannot
+// catch a forgotten struct field, so NewHTTPServer does.
+func (d Deps) missing() []string {
+	var names []string
+	for _, f := range []struct {
+		name  string
+		empty bool
+	}{
+		{"Addr", d.Addr == ""},
+		{"Engine", d.Engine == nil},
+		{"History", d.History == nil},
+		{"Logger", d.Logger == nil},
+		{"Broker", d.Broker == nil},
+		{"Syncer", d.Syncer == nil},
+		{"DB", d.DB == nil},
+		{"WebFS", d.WebFS == nil},
+	} {
+		if f.empty {
+			names = append(names, f.name)
+		}
+	}
+	return names
+}
+
+func NewHTTPServer(d Deps) (*http.Server, error) {
+	if m := d.missing(); len(m) > 0 {
+		return nil, fmt.Errorf("http server: missing %s", strings.Join(m, ", "))
+	}
+
+	handler := NewRFIDHandler(d.Engine, d.Logger)
+	dashboard := NewDashboardHandler(d.History, d.Broker)
+	admin := NewAdminHandler(d.Syncer)
+	health := NewHealthHandler(d.DB, d.Syncer, d.Logger, d.LibraryHealthURL)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", corsMiddleware(health.Check))
 	mux.HandleFunc("/rfid/check", corsMiddleware(handler.CheckRFID))
 	mux.HandleFunc("/rfid/logs", corsMiddleware(dashboard.GetLogs))
 	mux.HandleFunc("/rfid/logs/stream", corsMiddleware(dashboard.StreamLogs))
-	mux.HandleFunc("/rfid/config", corsMiddleware(configHandler(opacURL)))
+	mux.HandleFunc("/rfid/config", corsMiddleware(configHandler(d.OPACURL)))
 	mux.HandleFunc("/admin/sync", corsMiddleware(admin.TriggerSync))
 	mux.HandleFunc("/admin/sync/status", corsMiddleware(admin.SyncStatus))
-	mux.Handle("/", staticHandler(webDir, webFS))
+	mux.Handle("/", staticHandler(d.WebDir, d.WebFS))
 
 	return &http.Server{
-		Addr:    addr,
+		Addr:    d.Addr,
 		Handler: mux,
-	}
+	}, nil
 }

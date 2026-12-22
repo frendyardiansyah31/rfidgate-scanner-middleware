@@ -142,19 +142,22 @@ func run(ctx context.Context, exeDir string) {
 		libraryHealthURL = strings.TrimRight(cfg.KohaAPI.BaseURL, "/") + "/health"
 	}
 
-	server := api.NewHTTPServer(
-		fmt.Sprintf("%s:%d", cfg.Server.Address, cfg.Server.Port),
-		engine,
-		enrichingRepo,
-		log,
-		broker,
-		biblioSyncer,
-		sqliteCache.DB(),
-		libraryHealthURL,
-		cfg.Web.Dir,
-		web.FS(),
-		cfg.KohaAPI.OPACURL,
-	)
+	server, err := api.NewHTTPServer(api.Deps{
+		Addr:             fmt.Sprintf("%s:%d", cfg.Server.Address, cfg.Server.Port),
+		Engine:           engine,
+		History:          enrichingRepo,
+		Logger:           log,
+		Broker:           broker,
+		Syncer:           biblioSyncer,
+		DB:               sqliteCache.DB(),
+		WebFS:            web.FS(),
+		LibraryHealthURL: libraryHealthURL,
+		WebDir:           cfg.Web.Dir,
+		OPACURL:          cfg.KohaAPI.OPACURL,
+	})
+	if err != nil {
+		log.Fatal("failed to init http server", logger.F("error", err))
+	}
 	// Bind before announcing, so the banner/file never advertises a port we failed to get.
 	listener, err := net.Listen("tcp", server.Addr)
 	if err != nil {
