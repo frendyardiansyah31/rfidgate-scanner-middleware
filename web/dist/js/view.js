@@ -3,7 +3,7 @@ import { esc, formatDate, hasCover, thumbSrc, largeSrc } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 
-const BOOK_ICON = `<span class="inline-flex items-center justify-center w-7 h-8 bg-light-surface-secondary border border-light-border text-light-on-surface-secondary" aria-label="Book cover placeholder">
+const BOOK_ICON = `<span class="inline-flex items-center justify-center w-10 h-14 bg-light-surface-secondary border border-light-border text-light-on-surface-secondary" aria-label="Book cover placeholder">
   <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zm0 11H4V3h1v10h1V3h7v10z"></path></svg></span>`;
 
 const PERMITTED = `<cds-tag type="green" size="sm" class="whitespace-nowrap">
@@ -44,14 +44,14 @@ function dateCell(iso) {
 function row(item, no) {
   const cover = hasCover(item.imageName)
     ? `<img src="${esc(thumbSrc(item.imageName))}" data-large="${esc(largeSrc(item.imageName))}" alt="" loading="lazy"
-        class="w-7 h-8 object-cover border border-light-border cursor-zoom-in">`
+        class="w-10 h-14 object-cover border border-light-border cursor-zoom-in">`
     : BOOK_ICON;
   const tag = item.rfid.length > 24 ? `${item.rfid.slice(0, 24)}...` : item.rfid;
   return `<cds-table-row size="sm">
     <cds-table-cell class="${CELL} text-light-on-surface-secondary tabular-nums">${no}</cds-table-cell>
     <cds-table-cell class="${CELL} text-light-on-surface tabular-nums">${dateCell(item.date)}</cds-table-cell>
-    <cds-table-cell class="font-mono text-[14px] leading-5 font-bold tracking-[-0.35px] text-light-on-surface tabular-nums whitespace-nowrap">${esc(item.itemCode) || '—'}</cds-table-cell>
-    <cds-table-cell class="font-mono text-[12px] leading-4 font-semibold text-light-on-surface-secondary tabular-nums max-w-[140px] break-all xl:max-w-none xl:whitespace-nowrap" title="${esc(item.rfid)}">${esc(tag)}</cds-table-cell>
+    <cds-table-cell class="font-mono text-[14px] leading-5 font-normal tracking-[-0.35px] text-light-on-surface tabular-nums whitespace-nowrap">${esc(item.itemCode) || '—'}</cds-table-cell>
+    <cds-table-cell class="font-mono text-[12px] leading-4 font-normal text-light-on-surface-secondary tabular-nums max-w-[140px] break-all xl:max-w-none xl:whitespace-nowrap" title="${esc(item.rfid)}">${esc(tag)}</cds-table-cell>
     <cds-table-cell>${cover}</cds-table-cell>
     <cds-table-cell class="${CELL} font-bold text-light-on-surface min-w-[120px]">${esc(item.title) || '—'}</cds-table-cell>
     <cds-table-cell>${item.status === 'Permitted' ? PERMITTED : NOT_PERMITTED}</cds-table-cell>

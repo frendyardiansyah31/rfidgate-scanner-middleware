@@ -64,10 +64,10 @@ globalThis.tailwind.config = {
         'page-margin': '32px',
       },
       fontFamily: {
-        'headline': ['"IBM Plex Sans"', 'sans-serif'],
-        'title': ['"IBM Plex Sans"', 'sans-serif'],
-        'body': ['"IBM Plex Sans"', 'sans-serif'],
-        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'headline': ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+        'title': ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+        'body': ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+        'label': ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
         'mono': ['"IBM Plex Mono"', 'monospace'],
       },
       fontSize: {
@@ -157,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       --cds-icon-secondary: #525252;
 
       /* Carbon Typography */
-      --cds-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --cds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --cds-font-mono: "IBM Plex Mono", monospace;
     }
 
@@ -172,7 +172,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       min-height: 100vh;
       background-color: #F4F4F4;
       color: #161616;
-      font-family: "IBM Plex Sans", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     /* Carbon UI Shell Header — Light White Surface with UIII Border */
@@ -216,6 +216,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       --cds-border-subtle-01: #E0E0E0;
     }
 
+    /* Filter fields turn white while in use. */
+    cds-search:focus-within,
+    cds-dropdown:focus-within,
+    cds-dropdown[open],
+    cds-date-picker:focus-within {
+      --cds-field: #FFFFFF;
+      --cds-field-01: #FFFFFF;
+    }
+
+    /* The open menu takes its background from --cds-layer; without it the table shows through. */
+    cds-dropdown {
+      --cds-layer: #FFFFFF;
+      --cds-layer-hover: #EDF4F7;
+    }
+
     /* Carbon Table Header — UIII Navy (#003B5C) matching reference */
     cds-table-head,
     cds-table-header-row,
@@ -253,7 +268,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       border: none;
       border-bottom: 1px solid #8D8D8D;
       color: #161616;
-      font-family: "IBM Plex Sans", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px;
       border-radius: 0;
       outline: none;
@@ -297,6 +312,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     /* Compact columns: Carbon's 16px side padding makes the table too wide for
        a half-screen window. */
     cds-table-cell {
+      padding-block: 12px;
       padding-inline: 8px;
     }
 
