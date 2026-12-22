@@ -1,0 +1,253 @@
+    :root,
+    .cds--white {
+      /* UIII Brand Overrides for Carbon Interactive Tokens */
+      --cds-interactive: #003B5C;
+      --cds-button-primary: #003B5C;
+      --cds-button-primary-hover: #075477;
+      --cds-button-primary-active: #002B44;
+      --cds-button-tertiary: #003B5C;
+      --cds-button-tertiary-hover: #075477;
+      --cds-button-tertiary-active: #002B44;
+      --cds-link-primary: #003B5C;
+      --cds-link-primary-hover: #075477;
+      --cds-focus: #003B5C;
+      --cds-border-interactive: #003B5C;
+
+      /* UIII Neutral & Light Workspace Tokens */
+      --cds-background: #F4F4F4;
+      --cds-layer-01: #FFFFFF;
+      --cds-layer-02: #F4F4F4;
+      --cds-layer-hover-01: #EDF4F7;
+      --cds-layer-selected-01: #DCEAF1;
+      --cds-layer-selected-hover-01: #DCEAF1;
+      --cds-field: #F4F4F4;
+      --cds-field-hover: #E8E8E8;
+      --cds-field-01: #F4F4F4;
+      --cds-field-02: #FFFFFF;
+      --cds-border-subtle-00: #E0E0E0;
+      --cds-border-subtle-01: #E0E0E0;
+      --cds-border-strong: #8D8D8D;
+      --cds-border-strong-01: #8D8D8D;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-icon-primary: #161616;
+      --cds-icon-secondary: #525252;
+
+      /* Carbon Typography */
+      --cds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --cds-font-mono: "IBM Plex Mono", monospace;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #F4F4F4;
+      color: #161616;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Carbon UI Shell Header — Light White Surface with UIII Border */
+    cds-header.uiii-header,
+    cds-header.uiii-header cds-header-name {
+      --cds-background: #FFFFFF;
+      --cds-layer-01: #FFFFFF;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-icon-primary: #161616;
+      --cds-border-subtle-00: #E0E0E0;
+      --cds-background-hover: #EDF4F7;
+      background-color: #FFFFFF;
+      color: #161616;
+      border-bottom: 1px solid #E0E0E0;
+    }
+
+    /* Carbon Side Nav — Light Enterprise Rail with UIII Selected State */
+    cds-side-nav.uiii-sidenav {
+      --cds-layer-01: #FFFFFF;
+      --cds-background: #FFFFFF;
+      --cds-layer-hover-01: #EDF4F7;
+      --cds-layer-selected-01: #DCEAF1;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-icon-primary: #161616;
+      --cds-icon-secondary: #525252;
+      --cds-border-interactive: #003B5C;
+      --cds-border-subtle-01: #E0E0E0;
+      background-color: #FFFFFF;
+      border-right: 1px solid #E0E0E0;
+    }
+
+    /* Carbon Table Body — Light Enterprise Surface */
+    cds-table {
+      --cds-layer-01: #FFFFFF;
+      --cds-layer-02: #F4F4F4;
+      --cds-layer-accent-01: #003B5C;
+      --cds-layer-hover-01: #EDF4F7;
+      --cds-layer-selected-01: #DCEAF1;
+      --cds-border-subtle-01: #E0E0E0;
+    }
+
+    /* Filter fields turn white while in use. */
+    cds-search:focus-within,
+    cds-dropdown:focus-within,
+    cds-dropdown[open],
+    cds-date-picker:focus-within {
+      --cds-field: #FFFFFF;
+      --cds-field-01: #FFFFFF;
+    }
+
+    /* The open menu takes its background from --cds-layer; without it the table shows through. */
+    cds-dropdown {
+      --cds-layer: #FFFFFF;
+      --cds-layer-hover: #EDF4F7;
+    }
+
+    /* Carbon Table Header — UIII Navy (#003B5C) matching reference */
+    cds-table-head,
+    cds-table-header-row,
+    cds-table-header-cell {
+      --cds-layer-accent-01: #003B5C;
+      --cds-layer-hover-01: #075477;
+      --cds-layer-selected-01: #075477;
+      --cds-layer-selected-hover-01: #075477;
+      --cds-background-hover: #075477;
+      --cds-text-primary: #FFFFFF;
+      --cds-text-secondary: #DCEAF1;
+      --cds-icon-primary: #FFFFFF;
+      --cds-icon-secondary: #FFFFFF;
+      background-color: #003B5C;
+      color: #FFFFFF;
+    }
+
+    /* Carbon Date Picker — Fit cleanly inside grid column */
+    cds-date-picker,
+    cds-date-picker-input,
+    cds-search,
+    cds-dropdown {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    /* Native Date Input styled to match Carbon Light Field */
+    .uiii-carbon-date {
+      height: 40px;
+      width: 100%;
+      padding: 0 12px;
+      background-color: #F4F4F4;
+      border: none;
+      border-bottom: 1px solid #8D8D8D;
+      color: #161616;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      border-radius: 0;
+      outline: none;
+      transition: outline 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+    }
+
+    .uiii-carbon-date:focus {
+      outline: 2px solid #003B5C;
+      outline-offset: -2px;
+    }
+
+    /* Hide side-nav group labels when collapsed to 48px icon rail */
+    cds-side-nav.uiii-sidenav:not([expanded]) .uiii-sidenav-section-label {
+      display: none;
+    }
+
+    /* Shell Main Content Offset */
+    .uiii-shell-main {
+      padding-top: 48px;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 1056px) {
+      .uiii-shell-main {
+        padding-left: 48px;
+      }
+    }
+
+    /* Below the rail breakpoint the collapsed rail would cover the content:
+       hide it until the menu button expands it. */
+    @media (max-width: 1055.98px) {
+      cds-side-nav.uiii-sidenav:not([expanded]) {
+        display: none;
+      }
+    }
+
+    cds-table-header-cell {
+      white-space: nowrap;
+    }
+
+    /* Compact columns: Carbon's 16px side padding makes the table too wide for
+       a half-screen window. */
+    cds-table-cell {
+      padding-block: 12px;
+      padding-inline: 8px;
+    }
+
+    cds-table-header-cell::part(sort-button) {
+      padding-inline: 8px;
+    }
+
+    /* The header cells draw their own sort arrow; Carbon's invisible one still takes room. */
+    cds-table-header-cell::part(sort-icon) {
+      display: none;
+    }
+
+    cds-table-header-cell::part(sort-button) {
+      min-inline-size: 0;
+    }
+
+    /* Header height and table text sizes of the previous design. */
+    cds-table-header-cell {
+      height: 48px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    cds-table-header-cell::part(sort-button) {
+      min-block-size: 48px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      line-height: 14px;
+      padding-block: 0;
+    }
+
+
+    cds-table-cell cds-tag {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 20px;
+    }
+
+    /* "No" only needs to fit its number. */
+    cds-table-header-cell:first-child,
+    cds-table-cell:first-child {
+      width: 1%;
+    }
+
+    /* Narrow windows: let header labels and date/time break onto two lines. */
+    @media (max-width: 1279.98px) {
+      cds-table-header-cell {
+        white-space: normal;
+      }
+    }
+
+    /* Half of a 1920px screen at 125% scaling: tighter gaps so nothing scrolls. */
+    @media (max-width: 899.98px) {
+      cds-table-cell,
+      cds-table-header-cell::part(sort-button) {
+        padding-inline: 4px;
+      }
+    }
