@@ -90,8 +90,10 @@ func NewHTTPServer(d Deps) (*http.Server, error) {
 	}
 	mux.Handle("/", staticHandler(d.WebDir, d.WebFS))
 
-	return &http.Server{
+	server := &http.Server{
 		Addr:    d.Addr,
 		Handler: mux,
-	}, nil
+	}
+	server.RegisterOnShutdown(d.Broker.Close)
+	return server, nil
 }
