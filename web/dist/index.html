@@ -80,12 +80,20 @@
         <svg slot="title-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13 7a5 5 0 0 0-8.9-3.1L2.5 2.3V6h3.7L4.8 4.6A4 4 0 0 1 12 7h1zm-3.2 4.4A4 4 0 0 1 4 9H3a5 5 0 0 0 8.9 3.1l1.6 1.6V10H9.8l1.4 1.4z"></path></svg>
         Sync Queue
       </cds-side-nav-link>
+      <cds-side-nav-link href="#system-log" role="listitem">
+        <svg slot="title-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 1v10h12V3zm1.5 2.2.7-.7L7.7 8l-3.5 3.5-.7-.7L6.3 8zM8 10.5h4.500v1H8z"/></svg>
+        System Log
+      </cds-side-nav-link>
     </cds-side-nav-items>
   </cds-side-nav>
 
   <!-- Main Workspace -->
   <main class="uiii-shell-main flex flex-col justify-between bg-light-background">
-    <div class="p-gutter-sm sm:p-gutter-lg lg:p-gutter-xl w-full flex flex-col gap-gutter-lg">
+    <section id="systemLogPage" aria-label="System log" class="p-gutter-sm sm:p-gutter-lg lg:p-gutter-xl w-full" hidden>
+      <pre id="systemLog" class="uiii-log" tabindex="0">Loading log...</pre>
+    </section>
+
+    <div id="gateLogsPage" class="p-gutter-sm sm:p-gutter-lg lg:p-gutter-xl w-full flex flex-col gap-gutter-lg">
 
       <!-- Toast Notification Slot (hidden until Refresh) -->
       <div id="toastContainer" class="fixed top-[60px] right-gutter-lg z-50" hidden>
@@ -227,6 +235,7 @@
   </main>
 
   <script type="module" src="/js/main.js"></script>
+  <script type="module" src="/js/systemlog.js"></script>
 
 
 </body></html>

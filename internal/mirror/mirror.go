@@ -163,9 +163,7 @@ func (m *Mirror) DeltaSync(ctx context.Context) error {
 		_ = m.cache.SetMemory(r.RFIDNorm, r.Status)
 	}
 	m.audit(res.TotalRFID)
-	if len(res.Records) > 0 {
-		m.log.Debug("mirror delta sync", logger.F("changed", len(res.Records)))
-	}
+	m.log.Info("mirror delta sync", logger.F("changed", len(res.Records)), logger.F("total", m.count()))
 	return nil
 }
 

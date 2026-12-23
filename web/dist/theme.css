@@ -251,3 +251,16 @@
         padding-inline: 4px;
       }
     }
+
+/* System Log page: the log file in a black box. */
+.uiii-log {
+  height: calc(100vh - 180px);
+  overflow: auto;
+  margin: 0;
+  padding: 12px 16px;
+  background: #000;
+  color: #E0E0E0;
+  font: 12px/18px "IBM Plex Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

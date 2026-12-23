@@ -40,6 +40,7 @@ type Deps struct {
 	LibraryHealthURL string // optional: no Koha probe without it
 	WebDir           string // optional: serve the dashboard from disk instead of WebFS
 	OPACURL          string // optional: covers show a placeholder without it
+	LogFile          string // optional: no System Log page content without it
 }
 
 // missing names the required fields that were left empty. The compiler cannot
@@ -84,6 +85,9 @@ func NewHTTPServer(d Deps) (*http.Server, error) {
 	mux.HandleFunc("/rfid/config", corsMiddleware(configHandler(d.OPACURL)))
 	mux.HandleFunc("/admin/sync", corsMiddleware(admin.TriggerSync))
 	mux.HandleFunc("/admin/sync/status", corsMiddleware(admin.SyncStatus))
+	if d.LogFile != "" {
+		mux.HandleFunc("/admin/logs", logHandler(d.LogFile))
+	}
 	mux.Handle("/", staticHandler(d.WebDir, d.WebFS))
 
 	return &http.Server{

@@ -142,6 +142,11 @@ func run(ctx context.Context, exeDir string) {
 		libraryHealthURL = strings.TrimRight(cfg.KohaAPI.BaseURL, "/") + "/health"
 	}
 
+	logPath := filepath.Join("logs", "rfid-middleware.log")
+	if exeDir != "" {
+		logPath = filepath.Join(exeDir, logPath)
+	}
+
 	server, err := api.NewHTTPServer(api.Deps{
 		Addr:             fmt.Sprintf("%s:%d", cfg.Server.Address, cfg.Server.Port),
 		Engine:           engine,
@@ -154,6 +159,7 @@ func run(ctx context.Context, exeDir string) {
 		LibraryHealthURL: libraryHealthURL,
 		WebDir:           cfg.Web.Dir,
 		OPACURL:          cfg.KohaAPI.OPACURL,
+		LogFile:          logPath,
 	})
 	if err != nil {
 		log.Fatal("failed to init http server", logger.F("error", err))
@@ -167,10 +173,6 @@ func run(ctx context.Context, exeDir string) {
 		)
 	}
 
-	logPath := filepath.Join("logs", "rfid-middleware.log")
-	if exeDir != "" {
-		logPath = filepath.Join(exeDir, logPath)
-	}
 	info := serverinfo.Info{
 		Addr:    server.Addr,
 		Config:  filepath.Dir(cfg.SQLite.Path), // config.yaml and edge.db live together
