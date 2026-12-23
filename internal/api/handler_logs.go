@@ -7,17 +7,24 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strconv"
 )
 
 // logTailBytes bounds what one request returns; the file itself grows to 50 MB.
 const logTailBytes = 200 * 1024
 
-// logHandler returns the end of the application log as plain text. It is served
-// without CORS headers on purpose, so other websites cannot read it.
+// logHandler returns the end of the application log as plain text, or with
+// ?download=1 the whole current file. It is served without CORS headers on
+// purpose, so other websites cannot read it.
 func logHandler(path string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Query().Get("download") != "" {
+			downloadLog(w, r, path)
 			return
 		}
 		data, err := tailFile(path, logTailBytes)
@@ -31,8 +38,34 @@ func logHandler(path string) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
+		if st, err := os.Stat(path); err == nil {
+			w.Header().Set("X-Log-Size", strconv.FormatInt(st.Size(), 10))
+		}
+		w.Header().Set("X-Service-Pid", strconv.Itoa(os.Getpid()))
+		if free, ok := diskFree(filepath.Dir(path)); ok {
+			w.Header().Set("X-Disk-Free", strconv.FormatUint(free, 10))
+		}
 		_, _ = w.Write(data)
 	}
+}
+
+func downloadLog(w http.ResponseWriter, r *http.Request, path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		http.Error(w, "log file not found", http.StatusNotFound)
+		return
+	}
+	defer f.Close()
+
+	st, err := f.Stat()
+	if err != nil {
+		http.Error(w, "cannot read log file", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+filepath.Base(path)+`"`)
+	w.Header().Set("Cache-Control", "no-store")
+	http.ServeContent(w, r, "", st.ModTime(), f)
 }
 
 // tailFile returns at most max bytes from the end of the file, starting at a

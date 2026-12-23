@@ -90,7 +90,47 @@
   <!-- Main Workspace -->
   <main class="uiii-shell-main flex flex-col justify-between bg-light-background">
     <section id="systemLogPage" aria-label="System log" class="p-gutter-sm sm:p-gutter-lg lg:p-gutter-xl w-full" hidden>
-      <pre id="systemLog" class="uiii-log" tabindex="0">Loading log...</pre>
+      <div class="uiii-log-bar">
+        <div>
+          <h1 class="uiii-log-title">System Log &amp; Monitoring</h1>
+          <p class="uiii-log-sub">
+            <span id="logDot" class="uiii-log-dot" aria-hidden="true"></span>
+            Service: <strong id="logService">-</strong> <span id="logPid"></span> · Log file: logs/rfid-middleware.log (<span id="logSize">-</span>)
+          </p>
+        </div>
+        <div class="uiii-log-group">
+          <button id="logRefresh" type="button" class="uiii-log-btn">Refresh</button>
+          <a class="uiii-log-btn uiii-log-primary" href="/admin/logs?download=1" download>Download Log File (.log)</a>
+        </div>
+      </div>
+
+      <div class="uiii-log-bar">
+        <div class="uiii-log-group" role="group" aria-label="Log level filter">
+          <button type="button" class="uiii-log-btn" data-level="ALL">All (<b>0</b>)</button>
+          <button type="button" class="uiii-log-btn" data-level="ERROR">Error (<b>0</b>)</button>
+          <button type="button" class="uiii-log-btn" data-level="WARN">Warn (<b>0</b>)</button>
+          <button type="button" class="uiii-log-btn" data-level="SYNC">Sync Only (<b>0</b>)</button>
+          <button type="button" class="uiii-log-btn" data-level="SCAN">Gate Scans (<b>0</b>)</button>
+        </div>
+        <input id="logSearch" type="search" class="uiii-log-search" aria-label="Search log entries" placeholder="Search log entries (e.g. SN0001, timeout, sync)...">
+      </div>
+
+      <div class="uiii-log-bar">
+        <div class="uiii-log-group">
+          <button id="logPause" type="button" class="uiii-log-btn">Pause Auto-Refresh</button>
+          <button id="logClear" type="button" class="uiii-log-btn">Clear View</button>
+          <label class="uiii-log-btn"><input id="logWrap" type="checkbox" checked> Wrap Text</label>
+          <label class="uiii-log-btn"><input id="logFollow" type="checkbox" checked> Auto-Scroll</label>
+        </div>
+        <span id="logSummary" class="uiii-log-sub"></span>
+      </div>
+
+      <div class="uiii-log-head"><span>logs/rfid-middleware.log</span><span id="logMatches"></span></div>
+      <div id="systemLog" class="uiii-log" tabindex="0">Loading log...</div>
+      <div class="uiii-log-head">
+        <span>Last hour: <span class="uiii-log-error"><span id="logErrors">0</span> errors</span> · <span class="uiii-log-warn"><span id="logWarnings">0</span> warnings</span></span>
+        <span>Rotates at 50 MB · Disk free: <span id="logDisk">-</span></span>
+      </div>
     </section>
 
     <div id="gateLogsPage" class="p-gutter-sm sm:p-gutter-lg lg:p-gutter-xl w-full flex flex-col gap-gutter-lg">
